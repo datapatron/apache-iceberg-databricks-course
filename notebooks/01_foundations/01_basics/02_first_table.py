@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # Your first managed Iceberg table
 # MAGIC **Goal:** create, load, change and inspect a table with PySpark.
@@ -29,6 +33,10 @@
 # MAGIC - There is **no `LOCATION`**. Iceberg tables in Unity Catalog are always managed.
 # MAGIC
 # MAGIC **What the code does.** It creates the table and shows how Databricks describes it. Look for the provider and the type in the output.
+
+# COMMAND ----------
+
+fresh("first_orders")
 
 # COMMAND ----------
 
@@ -67,7 +75,7 @@ display(spark.sql("DESCRIBE TABLE EXTENDED first_orders"))
 orders = spark.range(1, 10001).selectExpr(
     "id AS order_id", "id % 500 AS customer_id", "CAST(id * 0.1 AS DECIMAL(10,2)) AS amount",
     "'NEW' AS status", "TIMESTAMP'2026-01-01 00:00:00' + make_dt_interval(0, 0, CAST(id AS INT)) AS order_ts")
-orders.write.mode("append").saveAsTable("first_orders")
+orders.write.format("iceberg").mode("append").saveAsTable("first_orders")
 display(spark.table("first_orders").orderBy("order_id").limit(5))
 
 # COMMAND ----------
@@ -91,6 +99,11 @@ display(spark.table("first_orders").groupBy("status").count())
 # MAGIC **Concept.** Every commit creates a version. `operationMetrics` is the most useful column: it tells you how many files and rows a commit touched.
 # MAGIC
 # MAGIC **What to look for:** the update and the delete changed few rows. The metrics show whether they rewrote files or only wrote deletion vectors.
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC describe history first_orders
 
 # COMMAND ----------
 
