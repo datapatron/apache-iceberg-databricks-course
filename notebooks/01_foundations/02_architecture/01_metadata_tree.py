@@ -21,6 +21,7 @@
 # COMMAND ----------
 
 # MAGIC %md
+# MAGIC ![image_1798299748642.png](./image_1798299748642.png "image_1798299748642.png")
 # MAGIC ## 1. The levels
 # MAGIC **Concept.** An Iceberg table is a tree. Each level points to the next one:
 # MAGIC
